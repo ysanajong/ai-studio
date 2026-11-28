@@ -1,0 +1,11 @@
+node_modules/
+build/
+.react-router/
+.wrangler/
+.dev.vars
+.env
+.env.local
+__pycache__/
+*.pyc
+*.tsbuildinfo
+atelier.zip

@@ -1,0 +1,8 @@
+# Local dev values (override "vars" in wrangler.jsonc). Copy to .dev.vars
+APP_URL=http://localhost:5173
+JWT_SECRET=change-me-to-a-long-random-string
+WEBHOOK_SECRET=change-me-too
+# "mock" fakes GPU jobs locally (placeholder images, instant completion). Use a real key for RunPod.
+RUNPOD_API_KEY=mock
+# STRIPE_SECRET_KEY=sk_test_xxx
+# STRIPE_WEBHOOK_SECRET=whsec_xxx

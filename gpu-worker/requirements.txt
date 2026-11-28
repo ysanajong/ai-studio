@@ -1,0 +1,13 @@
+runpod>=1.7.0
+diffusers>=0.33.0
+transformers>=4.48.0
+accelerate>=1.2.0
+sentencepiece
+protobuf
+ftfy
+imageio>=2.34
+imageio-ffmpeg
+hf_transfer
+boto3
+requests
+pillow

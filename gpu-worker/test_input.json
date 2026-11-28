@@ -1,0 +1,12 @@
+{
+  "input": {
+    "generation_id": "g_localtest",
+    "model": "flux-schnell",
+    "task": "txt2img",
+    "prompt": "a ceramic fox on a sunlit windowsill, film photo",
+    "negative_prompt": "",
+    "params": { "width": 1024, "height": 1024, "steps": 4, "guidance": 0, "seed": 42, "numImages": 1 },
+    "input_image_url": null,
+    "output_prefix": "gen/g_localtest/"
+  }
+}

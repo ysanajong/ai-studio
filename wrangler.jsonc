@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "atelier",
+  // One Worker serves everything: SSR pages (React Router), the API (/api/*), media (/media/*)
+  // and static assets (built by the Cloudflare Vite plugin).
+  "main": "./workers/app.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+
+  // Reconcile stuck GPU jobs every 2 minutes (fallback if a RunPod webhook is lost)
+  "triggers": { "crons": ["*/2 * * * *"] },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "atelier",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "atelier-media" }],
+
+  "vars": {
+    // Public origin of the site. Used for RunPod webhooks, Stripe redirects and og:image URLs.
+    "APP_URL": "https://atelier.example.com",
+    "SIGNUP_CREDITS": "50",
+    "MAX_ACTIVE_JOBS": "4",
+    // RunPod serverless endpoint IDs, one per model "endpoint" group (see migrations/0002_seed_models.sql)
+    "RUNPOD_ENDPOINT_IMAGE": "REPLACE_ME",
+    "RUNPOD_ENDPOINT_VIDEO": "REPLACE_ME"
+  }
+
+  // Secrets (wrangler secret put NAME, or .dev.vars locally):
+  //   JWT_SECRET, WEBHOOK_SECRET, RUNPOD_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
+}
