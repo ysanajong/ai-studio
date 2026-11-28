@@ -192,7 +192,7 @@ gens.post('/', async (c) => {
     await c.env.DB.prepare('UPDATE generations SET runpod_job_id = ? WHERE id = ?').bind(jobId, genId).run();
   } catch (e) {
     console.error('submit failed', e);
-    await failGeneration(c.env, genId, 'Could not reach GPU backend, credits refunded');
+    await failGeneration(c.env, genId, 'Could not reach the GPU backend');
     bad('GPU backend unavailable, please try again', 503);
   }
 
