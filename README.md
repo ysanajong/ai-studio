@@ -40,7 +40,7 @@ The whole web app is **one Cloudflare Worker**, built with **React Router v8 (fr
 | `migrations/` | D1 schema + model catalogue seed |
 | `gpu-worker/` | RunPod serverless handler (Python, diffusers) + Dockerfile |
 | `server/comfy/` | ComfyUI workflow templates + placeholder rendering |
-| `public/atelier_bridge.py` | ComfyUI bridge agent (also downloadable from Settings) |
+| `public/atelier_bridge.txt` | ComfyUI bridge agent, served as `/atelier_bridge.txt` and saved as `atelier_bridge.py`. It uses `.txt` because the zone WAF blocks `.py` URLs. |
 
 ### Models shipped
 
@@ -219,7 +219,7 @@ There are two ways to use it:
 
 1. Start ComfyUI as usual.
 2. In Atelier, open **Settings → ComfyUI connections → Create connection** and copy the command it shows.
-3. Download `atelier_bridge.py` (linked on that page; the source is `public/atelier_bridge.py`) and run the command:
+3. Download the bridge from the link on that page, or with `curl -o atelier_bridge.py https://ai-atelier.sanajong.net/atelier_bridge.txt`. The source is `public/atelier_bridge.txt`. Then run the command:
    ```bash
    python atelier_bridge.py --server https://your-atelier.com --token atb_…   # add --comfy http://127.0.0.1:8188 if non-default
    ```

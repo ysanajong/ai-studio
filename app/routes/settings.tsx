@@ -141,7 +141,8 @@ function ComfyConnections({ initial, origin, isAdmin }: { initial: BridgeConnect
         <ol className="steps">
           <li>Start ComfyUI as usual (default <code>http://127.0.0.1:8188</code>).</li>
           <li>
-            Download <a href="/atelier_bridge.py" download>atelier_bridge.py</a> (Python 3.9+, no dependencies).
+            Download <a href="/atelier_bridge.txt" download="atelier_bridge.py">atelier_bridge.py</a> (Python 3.9+, no
+            dependencies), or <code>curl -o atelier_bridge.py {origin}/atelier_bridge.txt</code>.
           </li>
           <li>Create a connection below and run the command it shows.</li>
         </ol>

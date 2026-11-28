@@ -1,7 +1,7 @@
 /**
  * ComfyUI bridge API.
  *
- * A bridge agent (bridge/atelier_bridge.py) runs next to a ComfyUI instance and *pulls* work over
+ * A bridge agent (public/atelier_bridge.txt, saved as atelier_bridge.py) runs next to a ComfyUI instance and *pulls* work over
  * outbound HTTPS, so ComfyUI never needs to be exposed to the internet (no port forwarding/tunnel).
  *
  *   User-facing (session auth):   GET/POST/DELETE /api/bridge/connections
