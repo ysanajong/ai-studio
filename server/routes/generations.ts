@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { AppEnv, GenerationRow, ModelRow } from '../types';
 import { requireUser } from '../lib/auth';
 import { spendCredits } from '../lib/credits';
-import { applyStatus, cancelJob, failGeneration, fetchStatus, submitJob } from '../lib/runpod';
+import { applyStatus, cancelJob, expireStaleBridgeJobs, failGeneration, fetchStatus, submitJob } from '../lib/runpod';
 import { GEN_SELECT, serializeGeneration, type GenWithAuthor } from '../lib/serialize';
 import { absUrl, bad, clamp, id, json, now, snap } from '../lib/util';
 import { fillWorkflow, needsInputImage, validateApiWorkflow, type ApiWorkflow } from '../comfy/render';
@@ -111,6 +111,8 @@ gens.post('/', async (c) => {
     if (!(await c.env.MEDIA.head(body.inputKey))) bad('Input image not found');
   }
 
+  // No cron needed: clear this user's dead ComfyUI jobs before counting active ones.
+  await expireStaleBridgeJobs(c.env, user.id);
   const active = await c.env.DB.prepare(
     "SELECT COUNT(*) AS n FROM generations WHERE user_id = ? AND status IN ('queued','running')",
   )
@@ -208,6 +210,7 @@ async function loadGen(env: AppEnv['Bindings'], genId: string, viewerId: string 
 /** Current user's library. ?status=active returns only in-flight jobs (for the studio's live queue). */
 gens.get('/', async (c) => {
   const user = requireUser(c);
+  await expireStaleBridgeJobs(c.env, user.id);
   const limit = clamp(c.req.query('limit'), 1, 100, 40);
   const before = Number(c.req.query('before')) || Number.MAX_SAFE_INTEGER;
   const kind = c.req.query('kind');

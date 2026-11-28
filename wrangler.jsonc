@@ -16,8 +16,10 @@
   // Keep the workers.dev URL off so the app has a single canonical origin.
   "workers_dev": false,
 
-  // Reconcile stuck GPU jobs every 2 minutes (fallback if a RunPod webhook is lost)
-  "triggers": { "crons": ["*/2 * * * *"] },
+  // Cron is OFF (no RunPod yet). Stale ComfyUI jobs are expired lazily per user on request.
+  // When RunPod is in use, re-enable as a fallback for lost webhooks:  "crons": ["*/5 * * * *"]
+  // An explicit empty list makes `wrangler deploy` remove the existing schedule.
+  "triggers": { "crons": [] },
 
   "d1_databases": [
     {

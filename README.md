@@ -13,7 +13,7 @@ The whole web app is **one Cloudflare Worker**, built with **React Router v8 (fr
                     │   everything else   ──▶ app/     (React Router: SSR pages, loaders, actions) │
                     │                          └─ loaders call the Hono API in-process             │
                     │   static assets (JS/CSS) served by Workers Static Assets                     │
-                    │   cron */2 min      ──▶ reconcile stuck GPU jobs                              │
+                    │   cron (off for now) ──▶ reconcile stuck RunPod jobs                         │
                     │ Bindings: D1 (SQLite) · R2 (media)                                           │
                     └──────────────┬───────────────────────────────────────▲─────────────────────┘
                                    │ POST /run  (+ signed webhook URL)      │ webhook: job done
@@ -60,7 +60,7 @@ The whole web app is **one Cloudflare Worker**, built with **React Router v8 (fr
 3. The RunPod worker loads the model (cached on a network volume) and generates the output. It uploads results straight to R2 under `gen/<id>/` and returns the keys.
 4. RunPod POSTs the result to `/api/webhooks/runpod/<id>?sig=…`. The API verifies the signature and accepts only keys under that generation's prefix, then marks the generation `completed`.
 5. The studio polls `GET /api/generations/:id` every 3 seconds. If a job is more than 20 seconds old, that poll also asks RunPod directly, as a webhook fallback.
-6. A **cron every 2 minutes** reconciles stuck jobs and times out zombies (15 min for images, 45 min for video).
+6. A **cron** (`triggers.crons` in `wrangler.jsonc`) reconciles stuck RunPod jobs and times out zombies (15 min for images, 45 min for video). **It's off for now**, because there's no RunPod account yet. Re-enable it with `"crons": ["*/5 * * * *"]` once RunPod is in use. Stale ComfyUI jobs don't need the cron: they're expired, and their credits refunded, whenever their owner creates a job or opens their library.
 7. Any failure, cancel or timeout **refunds credits exactly once**, using an idempotent ledger keyed on `refund:<id>`.
 
 Media is served same-origin from `/media/<key>` with HTTP range support, which video seeking needs, plus immutable caching and a locked-down CSP.

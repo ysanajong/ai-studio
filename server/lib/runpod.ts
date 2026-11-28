@@ -176,13 +176,21 @@ export async function reconcile(env: Env): Promise<void> {
     }
   }
 
-  // ComfyUI bridge jobs: the agent heartbeats every ~10s while working.
+  await expireStaleBridgeJobs(env);
+}
+
+/**
+ * Fail (and refund) ComfyUI jobs whose bridge died (no heartbeat for 3 min) or that no bridge
+ * picked up within 20 min. Runs from the cron when enabled, and lazily per user on request
+ * (see routes/generations.ts), so it stays correct even with the cron turned off.
+ */
+export async function expireStaleBridgeJobs(env: Env, userId?: string): Promise<void> {
   const t = now();
   const { results: stale } = await env.DB.prepare(
-    `SELECT id, status FROM generations WHERE backend = 'comfyui' AND (
+    `SELECT id, status FROM generations WHERE backend = 'comfyui' AND (?3 IS NULL OR user_id = ?3) AND (
        (status = 'running' AND heartbeat_at < ?1) OR (status = 'queued' AND created_at < ?2)) LIMIT 100`,
   )
-    .bind(t - 3 * 60_000, t - 20 * 60_000)
+    .bind(t - 3 * 60_000, t - 20 * 60_000, userId ?? null)
     .all<{ id: string; status: string }>();
   for (const g of stale) {
     await failGeneration(
