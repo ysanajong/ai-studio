@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "atelier",
+  "name": "ai-studio",
+  // Cloudflare account "sanajong holding" (holds the sanajong.net zone)
+  "account_id": "3bc45ac2240cb1e3b7571ddb1dffc6a0",
   // One Worker serves everything: SSR pages (React Router), the API (/api/*), media (/media/*)
   // and static assets (built by the Cloudflare Vite plugin).
   "main": "./workers/app.ts",
@@ -9,22 +11,27 @@
   "observability": { "enabled": true },
   "upload_source_maps": true,
 
+  // Served on a custom domain; Cloudflare creates the DNS record and certificate on deploy.
+  "routes": [{ "pattern": "ai-atelier.sanajong.net", "custom_domain": true }],
+  // Keep the workers.dev URL off so the app has a single canonical origin.
+  "workers_dev": false,
+
   // Reconcile stuck GPU jobs every 2 minutes (fallback if a RunPod webhook is lost)
   "triggers": { "crons": ["*/2 * * * *"] },
 
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "atelier",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_name": "ai-studio",
+      "database_id": "c1817f96-a1ce-4ed5-95e4-3f6b3153c090",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "atelier-media" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ai-studio-media" }],
 
   "vars": {
     // Public origin of the site. Used for RunPod webhooks, Stripe redirects and og:image URLs.
-    "APP_URL": "https://atelier.example.com",
+    "APP_URL": "https://ai-atelier.sanajong.net",
     "SIGNUP_CREDITS": "50",
     "MAX_ACTIVE_JOBS": "4",
     // RunPod serverless endpoint IDs, one per model "endpoint" group (see migrations/0002_seed_models.sql)

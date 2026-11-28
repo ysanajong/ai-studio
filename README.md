@@ -19,7 +19,7 @@ The whole web app is **one Cloudflare Worker**, built with **React Router v8 (fr
                                    │ POST /run  (+ signed webhook URL)      │ webhook: job done
                                    ▼                                        │
                     ┌──────────────────────────────┐   uploads results   ┌──┴──────────────┐
-                    │ gpu-worker (RunPod Serverless)│ ─────────────────▶ │ R2 atelier-media │
+                    │ gpu-worker (RunPod Serverless)│ ─────────────────▶ │ R2 ai-studio-media│
                     │ Python · diffusers · CUDA     │                    └─────────────────┘
                     └──────────────────────────────┘
 ```
@@ -67,6 +67,22 @@ Media is served same-origin from `/media/<key>` with HTTP range support, which v
 
 ---
 
+## Production: ai-atelier.sanajong.net
+
+| Resource | Value |
+|---|---|
+| Cloudflare account | sanajong holding (`3bc45ac2240cb1e3b7571ddb1dffc6a0`) |
+| Worker | `ai-studio`, custom domain `ai-atelier.sanajong.net` (`workers.dev` disabled) |
+| D1 | `ai-studio` (`c1817f96-a1ce-4ed5-95e4-3f6b3153c090`), Western Europe; migrations 0001–0003 applied |
+| R2 | `ai-studio-media` |
+| Deploys | Workers Builds from GitHub `ysanajong/ai-studio`, branch `main` |
+
+Secrets on the Worker: `JWT_SECRET` and `WEBHOOK_SECRET` are required. `RUNPOD_API_KEY` and the Stripe keys are optional; they're needed for cloud GPUs and payments respectively.
+
+New migrations: `npm run db:migrate`. It applies to the remote `ai-studio` database, and wrangler skips migrations already recorded in `d1_migrations`.
+
+---
+
 ## Local development (no GPU needed)
 
 ```bash
@@ -91,14 +107,14 @@ Other useful commands:
 
 ```bash
 npx wrangler login
-npx wrangler d1 create atelier          # copy database_id into wrangler.jsonc
-npx wrangler r2 bucket create atelier-media
+npx wrangler d1 create ai-studio        # copy database_id into wrangler.jsonc
+npx wrangler r2 bucket create ai-studio-media
 npm run db:migrate                      # applies schema + model catalogue to remote D1
 ```
 
 ### 2. R2 API token for the GPU worker
 
-In the Cloudflare dashboard, go to **R2 → Manage R2 API Tokens → Create**. Choose **Object Read & Write**, scoped to `atelier-media`. Note the **Access Key ID**, the **Secret Access Key** and your **Account ID**.
+In the Cloudflare dashboard, go to **R2 → Manage R2 API Tokens → Create**. Choose **Object Read & Write**, scoped to `ai-studio-media`. Note the **Access Key ID**, the **Secret Access Key** and your **Account ID**.
 
 ### 3. Build and push the GPU worker image
 
@@ -124,7 +140,7 @@ docker push <dockerhub-user>/atelier-gpu:1
    R2_ACCOUNT_ID=...
    R2_ACCESS_KEY_ID=...
    R2_SECRET_ACCESS_KEY=...
-   R2_BUCKET=atelier-media
+   R2_BUCKET=ai-studio-media
    HF_TOKEN=...                 # needed for gated repos you accept on huggingface.co
    ```
 
@@ -219,7 +235,7 @@ Cancelling in Atelier interrupts ComfyUI within about 10 seconds. Stopping the b
 
 ### Serve platform jobs from your own GPUs (operators)
 
-1. Make yourself an admin: `npx wrangler d1 execute atelier --remote --command "UPDATE users SET is_admin = 1 WHERE username = 'you'"`.
+1. Make yourself an admin: `npx wrangler d1 execute ai-studio --remote --command "UPDATE users SET is_admin = 1 WHERE username = 'you'"`.
 2. In **Settings → ComfyUI connections**, tick **Platform pool**, create the connection, and run the bridge on each GPU box. You can run several bridges; each one claims jobs atomically.
 3. Route a model to the pool: `UPDATE models SET backend = 'comfyui' WHERE id = 'sdxl';`. Switch it back to `'runpod'` at any time. You can mix the two: for example, images on your 4090 and video on RunPod.
 

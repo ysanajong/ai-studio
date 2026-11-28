@@ -25,7 +25,7 @@ def client():
 
 
 def bucket() -> str:
-    return os.environ.get("R2_BUCKET", "atelier-media")
+    return os.environ.get("R2_BUCKET", "ai-studio-media")
 
 
 def put_bytes(key: str, data: bytes, content_type: str) -> None:
