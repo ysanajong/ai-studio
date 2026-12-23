@@ -13,7 +13,7 @@
     "db:migrate": "wrangler d1 migrations apply ai-studio --remote"
   },
   "dependencies": {
-    "hono": "^4.13.23",
+    "hono": "^4.13.26",
     "isbot": "^5.2.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
